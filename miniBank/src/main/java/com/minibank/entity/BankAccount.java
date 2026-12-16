@@ -59,6 +59,42 @@ public class BankAccount {
         return createdAt;
     }
 
+    public void block() {
+        if (status != AccountStatus.ACTIVE) {
+            throw new IllegalStateException(
+                    "Only active accounts can be blocked"
+            );
+        }
+
+        status = AccountStatus.BLOCKED;
+    }
+
+    public void unblock() {
+        if (status != AccountStatus.BLOCKED) {
+            throw new IllegalStateException(
+                    "Only blocked accounts can be unblocked"
+            );
+        }
+
+        status = AccountStatus.ACTIVE;
+    }
+
+    public void close() {
+        if (status == AccountStatus.CLOSED) {
+            throw new IllegalStateException(
+                    "Account is already closed"
+            );
+        }
+
+        if (balance.signum() != 0) {
+            throw new IllegalStateException(
+                    "Cannot close an account with non-zero balance"
+            );
+        }
+
+        status = AccountStatus.CLOSED;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
