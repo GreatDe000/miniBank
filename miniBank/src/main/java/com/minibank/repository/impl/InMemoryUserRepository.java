@@ -1,0 +1,54 @@
+package com.minibank.repository.impl;
+
+import com.minibank.entity.User;
+import com.minibank.repository.UserRepository;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+public class InMemoryUserRepository implements UserRepository {
+
+    private final Map<Long, User> users = new HashMap<>();
+
+    private long nextId = 1;
+
+    @Override
+    public User save(User user) {
+        if (user.getId() == null) {
+            user.assignId(nextId++);
+        } else if (!users.containsKey(user.getId())) {
+            throw new IllegalArgumentException("Unknown user ID");
+        }
+
+        users.put(user.getId(), user);
+
+        return user;
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return Optional.ofNullable(users.get(id));
+    }
+
+    @Override
+    public Optional<User> findByPhoneNumber(String phoneNumber) {
+        return users.values().stream()
+                .filter(user -> Objects.equals(
+                        user.getPhoneNumber(), phoneNumber))
+                .findFirst();
+    }
+
+    @Override
+    public List<User> findAll() {
+        return new ArrayList<>(users.values());
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return users.containsKey(id);
+    }
+}
