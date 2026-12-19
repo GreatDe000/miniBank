@@ -6,6 +6,7 @@ import com.minibank.exception.InvalidAmountException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.time.temporal.ChronoUnit;
 
 public class Transaction {
 
@@ -22,6 +23,22 @@ public class Transaction {
             BigDecimal amount,
             TransactionType type
     ) {
+        this(
+                fromAccountId,
+                toAccountId,
+                amount,
+                type,
+                LocalDateTime.now()
+        );
+    }
+
+    public Transaction(
+            Long fromAccountId,
+            Long toAccountId,
+            BigDecimal amount,
+            TransactionType type,
+            LocalDateTime createdAt
+    ) {
         this.type = Objects.requireNonNull(type);
 
         if (amount == null || amount.signum() <= 0) {
@@ -35,7 +52,8 @@ public class Transaction {
         this.fromAccountId = fromAccountId;
         this.toAccountId = toAccountId;
         this.amount = amount;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Objects.requireNonNull(createdAt)
+                .truncatedTo(ChronoUnit.MICROS);
     }
 
     private void validateAccounts(

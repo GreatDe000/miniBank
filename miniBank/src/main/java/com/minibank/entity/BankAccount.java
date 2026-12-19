@@ -19,11 +19,27 @@ public class BankAccount {
     private final LocalDateTime createdAt;
 
     public BankAccount(Long userId, String accountNumber) {
+        this(
+                userId,
+                accountNumber,
+                BigDecimal.ZERO,
+                AccountStatus.ACTIVE,
+                LocalDateTime.now()
+        );
+    }
+
+    public BankAccount(
+            Long userId,
+            String accountNumber,
+            BigDecimal balance,
+            AccountStatus status,
+            LocalDateTime createdAt
+    ) {
         this.userId = Objects.requireNonNull(userId);
         this.accountNumber = Objects.requireNonNull(accountNumber);
-        this.balance = BigDecimal.ZERO;
-        this.status = AccountStatus.ACTIVE;
-        this.createdAt = LocalDateTime.now();
+        this.balance = Objects.requireNonNull(balance);
+        this.status = Objects.requireNonNull(status);
+        this.createdAt = Objects.requireNonNull(createdAt);
     }
 
     public Long getId() {
