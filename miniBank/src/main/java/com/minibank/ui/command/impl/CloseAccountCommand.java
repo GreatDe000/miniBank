@@ -44,7 +44,9 @@ public class CloseAccountCommand implements Command {
 
         accountService.closeAccount(accountId);
 
+        BankAccount closedAccount = accountService.closeAccount(accountId);
+
         printer.printSuccess("Account successfully closed.");
-        printer.printAccount(account);
+        printer.printAccount(closedAccount);
     }
 }
