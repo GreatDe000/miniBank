@@ -10,9 +10,17 @@ public class User {
     private final LocalDateTime createdAt;
 
     public User(String fullName, String phoneNumber) {
+        this(fullName, phoneNumber, LocalDateTime.now());
+    }
+
+    public User(
+            String fullName,
+            String phoneNumber,
+            LocalDateTime createdAt
+    ) {
         this.fullName = fullName;
         this.phoneNumber = phoneNumber;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public Long getId() {
