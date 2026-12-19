@@ -7,9 +7,15 @@ import java.util.Optional;
 
 public interface AccountRepository {
 
+    long nextAccountNumber();
+
     BankAccount save(BankAccount account);
 
     Optional<BankAccount> findById(Long id);
+
+    default Optional<BankAccount> findByIdForUpdate(Long id) {
+        return findById(id);
+    }
 
     Optional<BankAccount> findByAccountNumber(String accountNumber);
 

@@ -4,25 +4,39 @@ import com.minibank.entity.BankAccount;
 import com.minibank.exception.AccountNotFoundException;
 import com.minibank.exception.UserNotFoundException;
 import com.minibank.repository.AccountRepository;
+import com.minibank.repository.TransactionRunner;
 import com.minibank.repository.UserRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public class AccountService {
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
-
-    private long nextAccountNumber = 1;
+    private final TransactionRunner transactions;
 
     public AccountService(
             AccountRepository accountRepository,
             UserRepository userRepository
     ) {
+        this(
+                accountRepository,
+                userRepository,
+                TransactionRunner.direct()
+        );
+    }
+
+    public AccountService(
+            AccountRepository accountRepository,
+            UserRepository userRepository,
+            TransactionRunner transactions
+    ) {
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
+        this.transactions = transactions;
     }
 
     public BankAccount openAccount(Long userId) {
@@ -69,30 +83,37 @@ public class AccountService {
     }
 
     public BankAccount blockAccount(Long accountId) {
-        BankAccount account = getAccountById(accountId);
-
-        account.block();
-
-        return accountRepository.save(account);
+        return changeStatus(accountId, BankAccount::block);
     }
 
     public BankAccount unblockAccount(Long accountId) {
-        BankAccount account = getAccountById(accountId);
-
-        account.unblock();
-
-        return accountRepository.save(account);
+        return changeStatus(accountId, BankAccount::unblock);
     }
 
     public BankAccount closeAccount(Long accountId) {
-        BankAccount account = getAccountById(accountId);
+        return changeStatus(accountId, BankAccount::close);
+    }
 
-        account.close();
+    private BankAccount changeStatus(
+            Long accountId,
+            Consumer<BankAccount> change
+    ) {
+        return transactions.inTransaction(() -> {
 
-        return accountRepository.save(account);
+            BankAccount account = accountRepository
+                    .findByIdForUpdate(accountId)
+                    .orElseThrow(() -> new AccountNotFoundException(
+                            "Account not found with ID: " + accountId
+                    ));
+
+            change.accept(account);
+
+            return accountRepository.save(account);
+        });
     }
 
     private void checkUserExists(Long userId) {
+
         if (!userRepository.existsById(userId)) {
             throw new UserNotFoundException(
                     "User not found with ID: " + userId
@@ -101,14 +122,16 @@ public class AccountService {
     }
 
     private String generateAccountNumber() {
+
         String accountNumber;
 
         do {
             accountNumber = String.format(
                     Locale.ROOT,
                     "MB-%06d",
-                    nextAccountNumber++
+                    accountRepository.nextAccountNumber()
             );
+
         } while (accountRepository
                 .findByAccountNumber(accountNumber)
                 .isPresent());
