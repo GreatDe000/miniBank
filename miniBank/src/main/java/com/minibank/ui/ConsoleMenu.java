@@ -6,6 +6,7 @@ import com.minibank.exception.InsufficientFundsException;
 import com.minibank.exception.InvalidAmountException;
 import com.minibank.exception.UserNotFoundException;
 import com.minibank.ui.command.Command;
+import com.minibank.exception.DatabaseException;
 
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -54,6 +55,7 @@ public class ConsoleMenu {
 
                 } catch (UserNotFoundException
                          | AccountNotFoundException
+                         | DatabaseException
                          | InsufficientFundsException
                          | AccountBlockedException
                          | InvalidAmountException
@@ -62,7 +64,6 @@ public class ConsoleMenu {
 
                     printer.printError(e.getMessage());
                 }
-
                 printer.print("");
             }
 

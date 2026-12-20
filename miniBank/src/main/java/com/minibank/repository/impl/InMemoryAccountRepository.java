@@ -61,4 +61,11 @@ public class InMemoryAccountRepository implements AccountRepository {
     public boolean existsById(Long id) {
         return accounts.containsKey(id);
     }
+
+    private long nextAccountNumber = 1;
+
+    @Override
+    public long nextAccountNumber() {
+        return nextAccountNumber++;
+    }
 }

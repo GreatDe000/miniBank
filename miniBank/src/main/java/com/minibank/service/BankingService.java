@@ -7,64 +7,80 @@ import com.minibank.exception.AccountNotFoundException;
 import com.minibank.exception.InvalidAmountException;
 import com.minibank.repository.AccountRepository;
 import com.minibank.repository.TransactionRepository;
+import com.minibank.repository.TransactionRunner;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 public class BankingService {
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final TransactionRunner transactions;
 
     public BankingService(
             AccountRepository accountRepository,
             TransactionRepository transactionRepository
     ) {
+        this(
+                accountRepository,
+                transactionRepository,
+                TransactionRunner.direct()
+        );
+    }
+
+    public BankingService(
+            AccountRepository accountRepository,
+            TransactionRepository transactionRepository,
+            TransactionRunner transactions
+    ) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.transactions = transactions;
     }
 
-    public Transaction deposit(
-            Long accountId,
-            BigDecimal amount
-    ) {
-        amount = validateAmount(amount);
+    public Transaction deposit(Long accountId, BigDecimal amount) {
 
-        BankAccount account = getAccount(accountId);
+        BigDecimal validAmount = validateAmount(amount);
 
-        Transaction transaction = new Transaction(
-                null,
-                account.getId(),
-                amount,
-                TransactionType.DEPOSIT
-        );
+        return transactions.inTransaction(() -> {
 
-        account.deposit(amount);
+            BankAccount account = lockAccount(accountId);
 
-        accountRepository.save(account);
+            account.deposit(validAmount);
+            accountRepository.save(account);
 
-        return transactionRepository.save(transaction);
+            Transaction transaction = new Transaction(
+                    null,
+                    account.getId(),
+                    validAmount,
+                    TransactionType.DEPOSIT
+            );
+
+            return transactionRepository.save(transaction);
+        });
     }
 
-    public Transaction withdraw(
-            Long accountId,
-            BigDecimal amount
-    ) {
-        amount = validateAmount(amount);
+    public Transaction withdraw(Long accountId, BigDecimal amount) {
 
-        BankAccount account = getAccount(accountId);
+        BigDecimal validAmount = validateAmount(amount);
 
-        Transaction transaction = new Transaction(
-                account.getId(),
-                null,
-                amount,
-                TransactionType.WITHDRAWAL
-        );
+        return transactions.inTransaction(() -> {
 
-        account.withdraw(amount);
+            BankAccount account = lockAccount(accountId);
 
-        accountRepository.save(account);
+            account.withdraw(validAmount);
+            accountRepository.save(account);
 
-        return transactionRepository.save(transaction);
+            Transaction transaction = new Transaction(
+                    account.getId(),
+                    null,
+                    validAmount,
+                    TransactionType.WITHDRAWAL
+            );
+
+            return transactionRepository.save(transaction);
+        });
     }
 
     public Transaction transfer(
@@ -72,10 +88,36 @@ public class BankingService {
             Long toAccountId,
             BigDecimal amount
     ) {
-        amount = validateAmount(amount);
+        BigDecimal validAmount = validateAmount(amount);
 
-        BankAccount fromAccount = getAccount(fromAccountId);
-        BankAccount toAccount = getAccount(toAccountId);
+        return transactions.inTransaction(() ->
+                transferLocked(fromAccountId, toAccountId, validAmount)
+        );
+    }
+
+    private Transaction transferLocked(
+            Long fromAccountId,
+            Long toAccountId,
+            BigDecimal amount
+    ) {
+        Optional<BankAccount> from;
+        Optional<BankAccount> to;
+
+        if (fromAccountId != null
+                && toAccountId != null
+                && fromAccountId > toAccountId) {
+
+            to = accountRepository.findByIdForUpdate(toAccountId);
+            from = accountRepository.findByIdForUpdate(fromAccountId);
+
+        } else {
+
+            from = accountRepository.findByIdForUpdate(fromAccountId);
+            to = accountRepository.findByIdForUpdate(toAccountId);
+        }
+
+        BankAccount fromAccount = requireAccount(from, fromAccountId);
+        BankAccount toAccount = requireAccount(to, toAccountId);
 
         if (fromAccount.getId().equals(toAccount.getId())) {
             throw new IllegalArgumentException(
@@ -102,14 +144,26 @@ public class BankingService {
         return transactionRepository.save(transaction);
     }
 
-    private BankAccount getAccount(Long accountId) {
-        return accountRepository.findById(accountId)
-                .orElseThrow(() -> new AccountNotFoundException(
+    private BankAccount lockAccount(Long accountId) {
+        return requireAccount(
+                accountRepository.findByIdForUpdate(accountId),
+                accountId
+        );
+    }
+
+    private BankAccount requireAccount(
+            Optional<BankAccount> account,
+            Long accountId
+    ) {
+        return account.orElseThrow(() ->
+                new AccountNotFoundException(
                         "Account not found with ID: " + accountId
-                ));
+                )
+        );
     }
 
     private BigDecimal validateAmount(BigDecimal amount) {
+
         if (amount == null || amount.signum() <= 0) {
             throw new InvalidAmountException(
                     "Amount must be greater than zero"
