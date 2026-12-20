@@ -25,5 +25,11 @@
         <a href="<c:url value='/users'/>">Управление клиентами</a>
     </p>
 
+    <p>
+        <a href="<c:url value='/accounts'/>">
+            Управление банковскими счетами
+        </a>
+    </p>
+
 </body>
 </html>
