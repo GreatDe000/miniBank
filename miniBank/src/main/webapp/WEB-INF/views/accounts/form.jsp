@@ -4,57 +4,76 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
     <title>Открытие счёта — MiniBank</title>
 </head>
 <body>
 
-    <h1>Открытие банковского счёта</h1>
+    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
-    <c:if test="${not empty error}">
-        <p style="color: red">
-            <c:out value="${error}"/>
-        </p>
-    </c:if>
+    <main>
 
-    <c:choose>
-        <c:when test="${empty users}">
-            <p>Сначала необходимо зарегистрировать клиента.</p>
+        <h1>Открытие банковского счёта</h1>
 
-            <a href="<c:url value='/users/new'/>">
-                Зарегистрировать клиента
-            </a>
-        </c:when>
+        <c:if test="${not empty error}">
+            <p class="error">
+                <c:out value="${error}"/>
+            </p>
+        </c:if>
 
-        <c:otherwise>
-            <form method="post"
-                  action="<c:url value='/accounts/new'/>">
+        <c:choose>
 
-                <label>Выберите клиента:</label>
+            <c:when test="${empty users}">
 
-                <select name="userId" required>
+                <p>Сначала необходимо зарегистрировать клиента.</p>
 
-                    <option value="">Выберите клиента</option>
+                <a class="button" href="<c:url value='/users/new'/>">
+                    Зарегистрировать клиента
+                </a>
 
-                    <c:forEach var="user" items="${users}">
-                        <option value="${user.id}"
-                            ${selectedUserId eq user.id ? 'selected' : ''}>
+            </c:when>
 
-                            <c:out value="${user.fullName}"/>
-                            (ID: <c:out value="${user.id}"/>)
+            <c:otherwise>
 
-                        </option>
-                    </c:forEach>
+                <form method="post"
+                      action="<c:url value='/accounts/new'/>">
 
-                </select>
+                    <p>
 
-                <button type="submit">Открыть счёт</button>
+                        <label>Выберите клиента:</label>
 
-            </form>
-        </c:otherwise>
-    </c:choose>
+                        <select name="userId" required>
 
-    <a href="<c:url value='/accounts'/>">Отмена</a>
+                            <option value="">Выберите клиента</option>
+
+                            <c:forEach var="user" items="${users}">
+
+                                <option value="${user.id}"
+                                    ${selectedUserId eq user.id.toString()
+                                        ? 'selected' : ''}>
+
+                                    <c:out value="${user.fullName}"/>
+                                    (ID: <c:out value="${user.id}"/>)
+
+                                </option>
+
+                            </c:forEach>
+
+                        </select>
+
+                    </p>
+
+                    <button type="submit">Открыть счёт</button>
+
+                    <a href="<c:url value='/accounts'/>">Отмена</a>
+
+                </form>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </main>
 
 </body>
 </html>

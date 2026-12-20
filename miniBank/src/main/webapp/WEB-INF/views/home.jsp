@@ -4,44 +4,45 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>MiniBank</title>
+    <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
+    <title>Главная — MiniBank</title>
 </head>
 <body>
 
-    <h1>MiniBank</h1>
+    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
-    <h2>Главная страница</h2>
+    <main>
+        <h1>Главная</h1>
 
-    <p>Количество клиентов:
-        <c:out value="${userCount}"/>
-    </p>
+        <div class="dashboard">
 
-    <p>Количество банковских счетов:
-        <c:out value="${accountCount}"/>
-    </p>
+            <div class="dashboard-card">
+                <span>Количество клиентов</span>
 
-    <p>
-        <a href="<c:url value='/users'/>">Управление клиентами</a>
-    </p>
+                <strong>
+                    <c:out value="${userCount}"/>
+                </strong>
 
-    <p>
-        <a href="<c:url value='/accounts'/>">
-            Управление банковскими счетами
-        </a>
-    </p>
+                <a href="<c:url value='/users'/>">
+                    Перейти к клиентам
+                </a>
+            </div>
 
-    <p>
-        <a href="<c:url value='/operations'/>">
-            Денежные операции
-        </a>
-    </p>
+            <div class="dashboard-card">
+                <span>Банковские счета</span>
 
-    <p>
-        <a href="<c:url value='/transactions'/>">
-            История операций
-        </a>
-    </p>
+                <strong>
+                    <c:out value="${accountCount}"/>
+                </strong>
+
+                <a href="<c:url value='/accounts'/>">
+                    Перейти к счетам
+                </a>
+            </div>
+
+        </div>
+
+    </main>
 
 </body>
 </html>

@@ -4,99 +4,96 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
     <title>Клиенты — MiniBank</title>
 </head>
 <body>
 
-    <h1>Клиенты</h1>
+    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
-    <a href="<c:url value='/home'/>">Главная</a>
-    <a href="<c:url value='/accounts'/>">Банковские счета</a>
-    <a href="<c:url value='/users/new'/>">Добавить клиента</a>
+    <main>
 
-    <form method="get" action="<c:url value='/users'/>">
+        <h1>Клиенты</h1>
 
-        <input type="text"
-               name="query"
-               value="<c:out value='${query}'/>"
-               placeholder="ID или номер телефона">
+        <a class="button" href="<c:url value='/users/new'/>">
+            Добавить клиента
+        </a>
 
-        <button type="submit">Найти</button>
+        <form method="get" action="<c:url value='/users'/>">
 
-        <a href="<c:url value='/users'/>">Сбросить</a>
+            <input type="text"
+                   name="query"
+                   value="<c:out value='${query}'/>"
+                   placeholder="ID или номер телефона">
 
-    </form>
+            <button type="submit">Найти</button>
 
-    <c:if test="${not empty error}">
-        <p style="color: red">
-            <c:out value="${error}"/>
-        </p>
-    </c:if>
+            <a href="<c:url value='/users'/>">Сбросить</a>
 
-    <c:choose>
+        </form>
 
-        <c:when test="${empty users}">
-            <p>Клиенты не найдены.</p>
-        </c:when>
+        <c:if test="${not empty error}">
+            <p class="error">
+                <c:out value="${error}"/>
+            </p>
+        </c:if>
 
-        <c:otherwise>
+        <c:choose>
 
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>ФИО</th>
-                        <th>Телефон</th>
-                        <th>Действия</th>
-                    </tr>
-                </thead>
+            <c:when test="${empty users}">
+                <p>Клиенты не найдены.</p>
+            </c:when>
 
-                <tbody>
+            <c:otherwise>
 
-                    <c:forEach var="user" items="${users}">
+                <table>
 
+                    <thead>
                         <tr>
-
-                            <td>
-                                <c:out value="${user.id}"/>
-                            </td>
-
-                            <td>
-                                <c:out value="${user.fullName}"/>
-                            </td>
-
-                            <td>
-                                <c:out value="${user.phoneNumber}"/>
-                            </td>
-
-                            <td>
-
-                                <c:url var="editUrl" value="/users/edit">
-                                    <c:param name="id" value="${user.id}"/>
-                                </c:url>
-
-                                <a href="${editUrl}">Редактировать</a>
-
-                                <c:url var="accountsUrl" value="/accounts">
-                                    <c:param name="userId" value="${user.id}"/>
-                                </c:url>
-
-                                <a href="${accountsUrl}">Счета клиента</a>
-
-                            </td>
-
+                            <th>ID</th>
+                            <th>ФИО</th>
+                            <th>Телефон</th>
+                            <th>Действия</th>
                         </tr>
+                    </thead>
 
-                    </c:forEach>
+                    <tbody>
 
-                </tbody>
+                        <c:forEach var="user" items="${users}">
 
-            </table>
+                            <tr>
+                                <td><c:out value="${user.id}"/></td>
+                                <td><c:out value="${user.fullName}"/></td>
+                                <td><c:out value="${user.phoneNumber}"/></td>
 
-        </c:otherwise>
+                                <td>
 
-    </c:choose>
+                                    <c:url var="editUrl" value="/users/edit">
+                                        <c:param name="id" value="${user.id}"/>
+                                    </c:url>
+
+                                    <a href="${editUrl}">Редактировать</a>
+
+                                    <c:url var="accountsUrl" value="/accounts">
+                                        <c:param name="userId" value="${user.id}"/>
+                                    </c:url>
+
+                                    <a href="${accountsUrl}">Счета клиента</a>
+
+                                </td>
+                            </tr>
+
+                        </c:forEach>
+
+                    </tbody>
+
+                </table>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </main>
 
 </body>
 </html>

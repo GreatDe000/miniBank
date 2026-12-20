@@ -4,166 +4,176 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
     <title>Денежные операции — MiniBank</title>
 </head>
 <body>
 
-    <h1>Денежные операции</h1>
+    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
-    <a href="<c:url value='/home'/>">Главная</a>
-    <a href="<c:url value='/accounts'/>">Банковские счета</a>
-    <a href="<c:url value='/transactions'/>">История операций</a>
+    <main>
 
-    <c:if test="${not empty message}">
-        <p style="color: green">
-            <c:out value="${message}"/>
-        </p>
-    </c:if>
+        <h1>Денежные операции</h1>
 
-    <c:if test="${not empty error}">
-        <p style="color: red">
-            <c:out value="${error}"/>
-        </p>
-    </c:if>
+        <c:if test="${not empty message}">
+            <p class="success">
+                <c:out value="${message}"/>
+            </p>
+        </c:if>
 
-    <c:choose>
+        <c:if test="${not empty error}">
+            <p class="error">
+                <c:out value="${error}"/>
+            </p>
+        </c:if>
 
-        <c:when test="${empty accounts}">
+        <c:choose>
 
-            <p>Нет активных банковских счетов.</p>
+            <c:when test="${empty accounts}">
 
-            <a href="<c:url value='/accounts/new'/>">
-                Открыть счёт
-            </a>
+                <p>Нет активных банковских счетов.</p>
 
-        </c:when>
+                <a class="button" href="<c:url value='/accounts/new'/>">
+                    Открыть счёт
+                </a>
 
-        <c:otherwise>
+            </c:when>
 
-            <h2>Пополнение и снятие</h2>
+            <c:otherwise>
 
-            <form method="post"
-                  action="<c:url value='/operations'/>">
+                <h2>Пополнение и снятие</h2>
 
-                <p>
-                    <label>Банковский счёт:</label>
+                <form method="post"
+                      action="<c:url value='/operations'/>">
 
-                    <select name="accountId" required>
+                    <p>
+                        <label>Банковский счёт:</label>
 
-                        <option value="">Выберите счёт</option>
+                        <select name="accountId" required>
 
-                        <c:forEach var="account" items="${accounts}">
-                            <option value="${account.id}">
-                                <c:out value="${account.accountNumber}"/>
-                                —
-                                <c:out value="${account.balance}"/> ₽
-                            </option>
-                        </c:forEach>
+                            <option value="">Выберите счёт</option>
 
-                    </select>
-                </p>
+                            <c:forEach var="account" items="${accounts}">
 
-                <p>
-                    <label>Сумма:</label>
+                                <option value="${account.id}">
+                                    <c:out value="${account.accountNumber}"/>
+                                    —
+                                    <c:out value="${account.balance}"/> ₽
+                                </option>
 
-                    <input type="number"
-                           name="amount"
-                           min="0.01"
-                           step="0.01"
-                           required>
-                </p>
+                            </c:forEach>
 
-                <button type="submit"
-                        name="action"
-                        value="deposit">
-                    Пополнить
-                </button>
+                        </select>
+                    </p>
 
-                <button type="submit"
-                        name="action"
-                        value="withdraw">
-                    Снять
-                </button>
+                    <p>
+                        <label>Сумма:</label>
 
-            </form>
+                        <input type="number"
+                               name="amount"
+                               min="0.01"
+                               step="0.01"
+                               required>
+                    </p>
 
-            <hr>
+                    <button type="submit"
+                            name="action"
+                            value="deposit">
+                        Пополнить
+                    </button>
 
-            <h2>Перевод между счетами</h2>
+                    <button type="submit"
+                            name="action"
+                            value="withdraw">
+                        Снять
+                    </button>
 
-            <c:choose>
+                </form>
 
-                <c:when test="${accounts.size() lt 2}">
-                    <p>Для перевода необходимы два активных счёта.</p>
-                </c:when>
+                <hr>
 
-                <c:otherwise>
+                <h2>Перевод между счетами</h2>
 
-                    <form method="post"
-                          action="<c:url value='/operations'/>">
+                <c:choose>
 
-                        <input type="hidden"
-                               name="action"
-                               value="transfer">
+                    <c:when test="${accounts.size() lt 2}">
 
-                        <p>
-                            <label>Счёт отправителя:</label>
+                        <p>Для перевода необходимы два активных счёта.</p>
 
-                            <select name="fromAccountId" required>
+                    </c:when>
 
-                                <option value="">Выберите счёт</option>
+                    <c:otherwise>
 
-                                <c:forEach var="account" items="${accounts}">
-                                    <option value="${account.id}">
-                                        <c:out value="${account.accountNumber}"/>
-                                        —
-                                        <c:out value="${account.balance}"/> ₽
-                                    </option>
-                                </c:forEach>
+                        <form method="post"
+                              action="<c:url value='/operations'/>">
 
-                            </select>
-                        </p>
+                            <input type="hidden"
+                                   name="action"
+                                   value="transfer">
 
-                        <p>
-                            <label>Счёт получателя:</label>
+                            <p>
+                                <label>Счёт отправителя:</label>
 
-                            <select name="toAccountId" required>
+                                <select name="fromAccountId" required>
 
-                                <option value="">Выберите счёт</option>
+                                    <option value="">Выберите счёт</option>
 
-                                <c:forEach var="account" items="${accounts}">
-                                    <option value="${account.id}">
-                                        <c:out value="${account.accountNumber}"/>
-                                        —
-                                        <c:out value="${account.balance}"/> ₽
-                                    </option>
-                                </c:forEach>
+                                    <c:forEach var="account" items="${accounts}">
 
-                            </select>
-                        </p>
+                                        <option value="${account.id}">
+                                            <c:out value="${account.accountNumber}"/>
+                                            —
+                                            <c:out value="${account.balance}"/> ₽
+                                        </option>
 
-                        <p>
-                            <label>Сумма перевода:</label>
+                                    </c:forEach>
 
-                            <input type="number"
-                                   name="amount"
-                                   min="0.01"
-                                   step="0.01"
-                                   required>
-                        </p>
+                                </select>
+                            </p>
 
-                        <button type="submit">Перевести</button>
+                            <p>
+                                <label>Счёт получателя:</label>
 
-                    </form>
+                                <select name="toAccountId" required>
 
-                </c:otherwise>
+                                    <option value="">Выберите счёт</option>
 
-            </c:choose>
+                                    <c:forEach var="account" items="${accounts}">
 
-        </c:otherwise>
+                                        <option value="${account.id}">
+                                            <c:out value="${account.accountNumber}"/>
+                                            —
+                                            <c:out value="${account.balance}"/> ₽
+                                        </option>
 
-    </c:choose>
+                                    </c:forEach>
+
+                                </select>
+                            </p>
+
+                            <p>
+                                <label>Сумма перевода:</label>
+
+                                <input type="number"
+                                       name="amount"
+                                       min="0.01"
+                                       step="0.01"
+                                       required>
+                            </p>
+
+                            <button type="submit">Перевести</button>
+
+                        </form>
+
+                    </c:otherwise>
+
+                </c:choose>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </main>
 
 </body>
 </html>

@@ -1,0 +1,17 @@
+<%@ page pageEncoding="UTF-8" %>
+
+<header class="sidebar">
+
+    <a class="brand" href="<c:url value='/home'/>">
+        MiniBank
+    </a>
+
+    <nav>
+        <a href="<c:url value='/home'/>">Главная</a>
+        <a href="<c:url value='/users'/>">Клиенты</a>
+        <a href="<c:url value='/accounts'/>">Банковские счета</a>
+        <a href="<c:url value='/operations'/>">Денежные операции</a>
+        <a href="<c:url value='/transactions'/>">История операций</a>
+    </nav>
+
+</header>

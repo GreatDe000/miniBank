@@ -4,168 +4,184 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
     <title>Счета — MiniBank</title>
 </head>
 <body>
 
-    <h1>Банковские счета</h1>
+    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
-    <a href="<c:url value='/home'/>">Главная</a>
-    <a href="<c:url value='/users'/>">Клиенты</a>
-    <a href="<c:url value='/accounts/new'/>">Открыть счёт</a>
-    <a href="<c:url value='/operations'/>">Денежные операции</a>
-    <a href="<c:url value='/transactions'/>">История операций</a>
+    <main>
 
-    <form method="get" action="<c:url value='/accounts'/>">
+        <h1>Банковские счета</h1>
 
-        <label>Клиент:</label>
+        <a class="button" href="<c:url value='/accounts/new'/>">
+            Открыть счёт
+        </a>
 
-        <select name="userId">
+        <form method="get" action="<c:url value='/accounts'/>">
 
-            <option value="">Все клиенты</option>
+            <label>Клиент:</label>
 
-            <c:forEach var="user" items="${users}">
+            <select name="userId">
 
-                <option value="${user.id}"
-                    ${selectedUserId eq user.id.toString()
-                        ? 'selected' : ''}>
+                <option value="">Все клиенты</option>
 
-                    <c:out value="${user.fullName}"/>
-                    (ID: <c:out value="${user.id}"/>)
+                <c:forEach var="user" items="${users}">
 
-                </option>
+                    <option value="${user.id}"
+                        ${selectedUserId eq user.id.toString()
+                            ? 'selected' : ''}>
 
-            </c:forEach>
+                        <c:out value="${user.fullName}"/>
+                        (ID: <c:out value="${user.id}"/>)
 
-        </select>
+                    </option>
 
-        <button type="submit">Показать</button>
+                </c:forEach>
 
-        <a href="<c:url value='/accounts'/>">Сбросить</a>
+            </select>
 
-    </form>
+            <button type="submit">Показать</button>
 
-    <c:if test="${not empty error}">
-        <p style="color: red">
-            <c:out value="${error}"/>
-        </p>
-    </c:if>
+            <a href="<c:url value='/accounts'/>">Сбросить</a>
 
-    <c:choose>
+        </form>
 
-        <c:when test="${empty accounts}">
+        <c:if test="${not empty error}">
+            <p class="error">
+                <c:out value="${error}"/>
+            </p>
+        </c:if>
 
-            <p>Банковские счета не найдены.</p>
+        <c:choose>
 
-        </c:when>
+            <c:when test="${empty accounts}">
+                <p>Банковские счета не найдены.</p>
+            </c:when>
 
-        <c:otherwise>
+            <c:otherwise>
 
-            <table border="1">
+                <table>
 
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Номер счёта</th>
-                        <th>ID клиента</th>
-                        <th>Баланс</th>
-                        <th>Статус</th>
-                        <th>Действия</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <c:forEach var="account" items="${accounts}">
-
+                    <thead>
                         <tr>
-
-                            <td>
-                                <c:out value="${account.id}"/>
-                            </td>
-
-                            <td>
-                                <c:out value="${account.accountNumber}"/>
-                            </td>
-
-                            <td>
-                                <c:out value="${account.userId}"/>
-                            </td>
-
-                            <td>
-                                <c:out value="${account.balance}"/> ₽
-                            </td>
-
-                            <td>
-                                <c:out value="${account.status}"/>
-                            </td>
-
-                            <td>
-
-                                <c:url var="historyUrl" value="/transactions">
-                                    <c:param name="accountId"
-                                             value="${account.id}"/>
-                                </c:url>
-
-                                <a href="${historyUrl}">История</a>
-
-                                <c:if test="${account.status ne 'CLOSED'}">
-
-                                    <form method="post"
-                                          action="<c:url value='/accounts'/>">
-
-                                        <input type="hidden"
-                                               name="id"
-                                               value="${account.id}">
-
-                                        <input type="hidden"
-                                               name="userId"
-                                               value="<c:out value='${selectedUserId}'/>">
-
-                                        <c:if test="${account.status eq 'ACTIVE'}">
-
-                                            <button type="submit"
-                                                    name="action"
-                                                    value="block">
-                                                Заблокировать
-                                            </button>
-
-                                        </c:if>
-
-                                        <c:if test="${account.status eq 'BLOCKED'}">
-
-                                            <button type="submit"
-                                                    name="action"
-                                                    value="unblock">
-                                                Разблокировать
-                                            </button>
-
-                                        </c:if>
-
-                                        <button type="submit"
-                                                name="action"
-                                                value="close">
-                                            Закрыть
-                                        </button>
-
-                                    </form>
-
-                                </c:if>
-
-                            </td>
-
+                            <th>ID</th>
+                            <th>Номер счёта</th>
+                            <th>ID клиента</th>
+                            <th>Баланс</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
                         </tr>
+                    </thead>
 
-                    </c:forEach>
+                    <tbody>
 
-                </tbody>
+                        <c:forEach var="account" items="${accounts}">
 
-            </table>
+                            <tr>
 
-        </c:otherwise>
+                                <td><c:out value="${account.id}"/></td>
 
-    </c:choose>
+                                <td>
+                                    <c:out value="${account.accountNumber}"/>
+                                </td>
+
+                                <td>
+                                    <c:out value="${account.userId}"/>
+                                </td>
+
+                                <td>
+                                    <c:out value="${account.balance}"/> ₽
+                                </td>
+
+                                <td>
+
+                                    <c:choose>
+
+                                        <c:when test="${account.status eq 'ACTIVE'}">
+                                            Активен
+                                        </c:when>
+
+                                        <c:when test="${account.status eq 'BLOCKED'}">
+                                            Заблокирован
+                                        </c:when>
+
+                                        <c:when test="${account.status eq 'CLOSED'}">
+                                            Закрыт
+                                        </c:when>
+
+                                    </c:choose>
+
+                                </td>
+
+                                <td>
+
+                                    <c:url var="historyUrl" value="/transactions">
+                                        <c:param name="accountId"
+                                                 value="${account.id}"/>
+                                    </c:url>
+
+                                    <a href="${historyUrl}">История</a>
+
+                                    <c:if test="${account.status ne 'CLOSED'}">
+
+                                        <form method="post"
+                                              action="<c:url value='/accounts'/>">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="${account.id}">
+
+                                            <input type="hidden"
+                                                   name="userId"
+                                                   value="<c:out value='${selectedUserId}'/>">
+
+                                            <c:if test="${account.status eq 'ACTIVE'}">
+
+                                                <button type="submit"
+                                                        name="action"
+                                                        value="block">
+                                                    Заблокировать
+                                                </button>
+
+                                            </c:if>
+
+                                            <c:if test="${account.status eq 'BLOCKED'}">
+
+                                                <button type="submit"
+                                                        name="action"
+                                                        value="unblock">
+                                                    Разблокировать
+                                                </button>
+
+                                            </c:if>
+
+                                            <button type="submit"
+                                                    name="action"
+                                                    value="close">
+                                                Закрыть
+                                            </button>
+
+                                        </form>
+
+                                    </c:if>
+
+                                </td>
+
+                            </tr>
+
+                        </c:forEach>
+
+                    </tbody>
+
+                </table>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </main>
 
 </body>
 </html>
