@@ -1,29 +1,14 @@
 package com.minibank;
 
+import com.minibank.config.MiniBankContext;
 import com.minibank.exception.DatabaseException;
-
-import com.minibank.repository.UserRepository;
-import com.minibank.repository.AccountRepository;
-import com.minibank.repository.TransactionRepository;
-
 import com.minibank.repository.jdbc.DatabaseConfig;
-import com.minibank.repository.jdbc.JdbcDatabase;
-import com.minibank.repository.jdbc.JdbcQueries;
-import com.minibank.repository.jdbc.JdbcUserRepository;
-import com.minibank.repository.jdbc.JdbcAccountRepository;
-import com.minibank.repository.jdbc.JdbcTransactionRepository;
-
-import com.minibank.service.UserService;
-import com.minibank.service.AccountService;
-import com.minibank.service.BankingService;
-import com.minibank.service.TransactionService;
 
 import com.minibank.ui.ConsoleHelper;
 import com.minibank.ui.Printer;
 import com.minibank.ui.CommandFactory;
 import com.minibank.ui.ConsoleMenu;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Scanner;
 
@@ -31,16 +16,12 @@ public class Main {
 
     public static void main(String[] args) {
 
-        try (Connection connection =
-                     DatabaseConfig.fromEnvironment().connect()) {
+        try (MiniBankContext context =
+                     MiniBankContext.open(DatabaseConfig.fromEnvironment())) {
 
-            JdbcDatabase database = new JdbcDatabase(connection);
+            context.initializeSchema();
 
-            database.initializeSchema();
-
-            JdbcQueries queries = new JdbcQueries(connection);
-
-            runConsole(database, queries);
+            runConsole(context);
 
         } catch (DatabaseException | SQLException e) {
 
@@ -54,41 +35,7 @@ public class Main {
         }
     }
 
-    private static void runConsole(
-            JdbcDatabase database,
-            JdbcQueries queries
-    ) {
-        UserRepository userRepository =
-                new JdbcUserRepository(queries);
-
-        AccountRepository accountRepository =
-                new JdbcAccountRepository(queries);
-
-        TransactionRepository transactionRepository =
-                new JdbcTransactionRepository(queries);
-
-        UserService userService =
-                new UserService(userRepository);
-
-        AccountService accountService =
-                new AccountService(
-                        accountRepository,
-                        userRepository,
-                        database
-                );
-
-        BankingService bankingService =
-                new BankingService(
-                        accountRepository,
-                        transactionRepository,
-                        database
-                );
-
-        TransactionService transactionService =
-                new TransactionService(
-                        transactionRepository,
-                        accountRepository
-                );
+    private static void runConsole(MiniBankContext context) {
 
         Printer printer = new Printer();
 
@@ -99,10 +46,10 @@ public class Main {
 
             CommandFactory commandFactory =
                     new CommandFactory(
-                            userService,
-                            accountService,
-                            bankingService,
-                            transactionService,
+                            context.getUserService(),
+                            context.getAccountService(),
+                            context.getBankingService(),
+                            context.getTransactionService(),
                             console,
                             printer
                     );
