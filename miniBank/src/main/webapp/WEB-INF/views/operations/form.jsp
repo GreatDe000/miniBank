@@ -13,6 +13,7 @@
 
     <a href="<c:url value='/home'/>">Главная</a>
     <a href="<c:url value='/accounts'/>">Банковские счета</a>
+    <a href="<c:url value='/transactions'/>">История операций</a>
 
     <c:if test="${not empty message}">
         <p style="color: green">

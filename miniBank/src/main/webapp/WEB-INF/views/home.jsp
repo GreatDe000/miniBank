@@ -37,5 +37,11 @@
         </a>
     </p>
 
+    <p>
+        <a href="<c:url value='/transactions'/>">
+            История операций
+        </a>
+    </p>
+
 </body>
 </html>
