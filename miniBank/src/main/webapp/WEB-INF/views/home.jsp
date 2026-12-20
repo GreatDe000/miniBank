@@ -31,5 +31,11 @@
         </a>
     </p>
 
+    <p>
+        <a href="<c:url value='/operations'/>">
+            Денежные операции
+        </a>
+    </p>
+
 </body>
 </html>

@@ -14,6 +14,7 @@
     <a href="<c:url value='/home'/>">Главная</a>
     <a href="<c:url value='/users'/>">Клиенты</a>
     <a href="<c:url value='/accounts/new'/>">Открыть счёт</a>
+    <a href="<c:url value='/operations'/>">Денежные операции</a>
 
     <form method="get" action="<c:url value='/accounts'/>">
 
