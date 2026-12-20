@@ -14,6 +14,8 @@ WORKDIR /app
 
 COPY --from=build /src/build/install/miniBank/ ./
 
+RUN chmod 644 /app/lib/*.jar
+
 USER 10001:10001
 
 ENTRYPOINT ["/app/bin/miniBank"]
