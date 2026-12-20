@@ -21,5 +21,9 @@
         <c:out value="${accountCount}"/>
     </p>
 
+    <p>
+        <a href="<c:url value='/users'/>">Управление клиентами</a>
+    </p>
+
 </body>
 </html>
