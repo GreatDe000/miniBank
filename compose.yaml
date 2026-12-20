@@ -27,5 +27,19 @@ services:
     stdin_open: true
     tty: true
 
+  web:
+    build:
+      context: ./miniBank
+      dockerfile: Dockerfile.web
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/minibank
+      DB_USER: minibank
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-minibank}"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
